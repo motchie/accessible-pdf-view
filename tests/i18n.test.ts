@@ -5,6 +5,7 @@ import { en } from '../lib/i18n/en';
 import { ja } from '../lib/i18n/ja';
 import { resolveLocale } from '../lib/i18n/locale';
 import { rich } from '../lib/i18n';
+import config from '../wxt.config';
 
 /**
  * The catalogue's guarantees.
@@ -213,5 +214,48 @@ describe('the manifest’s own messages', () => {
   it('names the sidebar, so the manifest need not do it in English', () => {
     expect(enMessages.sidebarTitle?.message).toBe('Accessible PDF View settings');
     expect(jaMessages.sidebarTitle?.message).toBe('Accessible PDF View の設定');
+  });
+
+  /**
+   * And the reference that reaches it. The message existing proves nothing on
+   * its own: the hook that points the manifest at it only runs inside a WXT
+   * build, and it is written to do nothing when `sidebar_action` is absent, so
+   * a WXT release that renames the hook or stops emitting that key would put
+   * the English `<title>` back with every test still passing.
+   *
+   * Called here the way `config.manifest` is called elsewhere — the config is
+   * a plain module, so the hook is an ordinary function.
+   */
+  describe('the hook that points the manifest at the sidebar’s name', () => {
+    const hook = (
+      config.hooks as {
+        'build:manifestGenerated'?: (wxt: unknown, manifest: unknown) => void;
+      }
+    )['build:manifestGenerated'];
+
+    it('is still the hook WXT calls', () => {
+      expect(hook).toBeTypeOf('function');
+    });
+
+    it('replaces the side-panel page’s English title with the message', () => {
+      // What WXT builds from `entrypoints/sidepanel/index.html`.
+      const manifest = {
+        sidebar_action: {
+          default_panel: 'sidepanel.html',
+          default_title: 'Accessible PDF View settings',
+        },
+      };
+      hook?.(null, manifest);
+      expect(manifest.sidebar_action.default_title).toBe('__MSG_sidebarTitle__');
+      // The key the message catalogue has to carry, spelled the same way.
+      expect(enMessages[manifest.sidebar_action.default_title.slice(6, -2)]).toBeDefined();
+    });
+
+    it('leaves a manifest without a sidebar alone', () => {
+      // Chromium's: `side_panel`, which has no title for an extension to set.
+      const manifest = { side_panel: { default_path: 'sidepanel.html' } };
+      hook?.(null, manifest);
+      expect(manifest).toEqual({ side_panel: { default_path: 'sidepanel.html' } });
+    });
   });
 });
