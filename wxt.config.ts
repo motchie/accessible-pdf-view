@@ -188,6 +188,33 @@ export default defineConfig({
         }),
   }),
 
+  hooks: {
+    /**
+     * Firefox's sidebar title, in the browser's language rather than English.
+     *
+     * WXT builds `sidebar_action` itself from the side-panel entrypoint and
+     * takes `default_title` from that page's `<title>`, so this cannot be set
+     * in `manifest` above (WXT replaces the whole key) nor with a
+     * `manifest.default_title` meta tag on the page (`getSidepanelEntrypoint`
+     * assigns the `<title>` last, over it). The generated manifest is the one
+     * place left.
+     *
+     * It matters because this string is what Firefox shows in the sidebar's own
+     * header and in its View > Sidebar entry, and until now that was the
+     * page's English `<title>` whatever language the interface was set to.
+     *
+     * `__MSG_` follows the *browser's* language, not the interface language the
+     * reader chose in the settings, so the two can still disagree — the same
+     * trade `action.default_title` makes. The panel narrows it where it can: on
+     * mount it sets the sidebar's title from the reader's own setting
+     * (`setSidebarTitle`), which only a running page can do.
+     */
+    'build:manifestGenerated': (_wxt, manifest) => {
+      const sidebar = (manifest as { sidebar_action?: { default_title?: string } }).sidebar_action;
+      if (sidebar) sidebar.default_title = '__MSG_sidebarTitle__';
+    },
+  },
+
   vite: () => ({
     worker: {
       // Extension pages run as modules; module workers keep the WASM glue's

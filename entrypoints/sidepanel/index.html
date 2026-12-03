@@ -7,6 +7,11 @@
     <!-- First, and not a module: it has to run before the body exists. -->
     <script src="/document-language.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- WXT builds Firefox's `sidebar_action` from this entrypoint and takes
+         `default_title` from this <title>, which is why the manifest's copy is
+         replaced in wxt.config.ts (`build:manifestGenerated`) with a `__MSG_`
+         reference. This one stays plain: it is the document's title only until
+         the panel mounts and sets its own (`settingsPageTitle`). -->
     <title>Accessible PDF View settings</title>
   </head>
   <body>

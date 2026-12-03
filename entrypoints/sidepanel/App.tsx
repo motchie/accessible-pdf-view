@@ -1,5 +1,5 @@
 import { useEffect, useState, type JSX } from 'react';
-import { returnToReader } from '../../lib/browser/side-panel';
+import { returnToReader, setSidebarTitle } from '../../lib/browser/side-panel';
 import { MessagesProvider, messagesFor, resolveLocale } from '../../lib/i18n';
 import { SettingsPanel } from '../../lib/reader/components/SettingsPanel';
 import { useAppliedSettings, useReaderSettings } from '../../lib/reader/use-settings';
@@ -35,8 +35,12 @@ export default function App({
   // and a tab's title is read from outside the page (#68).
   const locale = resolveLocale(settings.uiLanguage);
   useEffect(() => {
+    const title = settingsPageTitle(locale);
     document.documentElement.lang = locale;
-    document.title = settingsPageTitle(locale);
+    document.title = title;
+    // Firefox's sidebar is labelled from the manifest, which can only follow
+    // the browser's language; from here it can follow the reader's own choice.
+    setSidebarTitle(title);
   }, [locale]);
 
   return (

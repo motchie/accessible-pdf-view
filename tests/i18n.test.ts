@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { en } from '../lib/i18n/en';
 import { ja } from '../lib/i18n/ja';
@@ -170,5 +172,46 @@ describe('the ready status in English', () => {
     expect(en.status.ready(3)).toBe('Finished analysing the PDF (3 pages).');
     expect(en.status.ready(1)).toBe('Finished analysing the PDF (1 page).');
     expect(en.status.readyNeedsOcr(2)).toMatch(/^Finished analysing the PDF \(2 pages\)\. Some pages/);
+  });
+});
+
+/**
+ * `public/_locales/` is the other catalogue, and the one no type covers.
+ *
+ * It holds the strings a manifest refers to with `__MSG_`, which the browser
+ * resolves before any of this code runs: the store description, the toolbar
+ * button's name, the context-menu entry and Firefox's sidebar title. A key
+ * missing from one language is not a compile error here — the browser falls
+ * back to the default locale and the interface quietly turns English.
+ */
+describe('the manifest’s own messages', () => {
+  const read = (locale: string): Record<string, { message?: string }> =>
+    JSON.parse(
+      readFileSync(resolve(import.meta.dirname, '..', 'public/_locales', locale, 'messages.json'), 'utf8'),
+    );
+  const enMessages = read('en');
+  const jaMessages = read('ja');
+
+  it('has the same keys in both languages', () => {
+    expect(Object.keys(jaMessages).sort()).toEqual(Object.keys(enMessages).sort());
+  });
+
+  it('says something in every one', () => {
+    for (const [locale, messages] of [
+      ['en', enMessages],
+      ['ja', jaMessages],
+    ] as const) {
+      for (const [key, entry] of Object.entries(messages)) {
+        expect(entry.message?.trim(), `${locale}.${key}`).toBeTruthy();
+      }
+    }
+  });
+
+  // Firefox's sidebar header and its View > Sidebar entry. Set on the generated
+  // manifest by the `build:manifestGenerated` hook in wxt.config.ts, because
+  // WXT would otherwise use the side-panel page's English <title>.
+  it('names the sidebar, so the manifest need not do it in English', () => {
+    expect(enMessages.sidebarTitle?.message).toBe('Accessible PDF View settings');
+    expect(jaMessages.sidebarTitle?.message).toBe('Accessible PDF View の設定');
   });
 });

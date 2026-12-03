@@ -7,5 +7,8 @@
   },
   "contextMenuTitle": {
     "message": "Accessible PDF View で開く"
+  },
+  "sidebarTitle": {
+    "message": "Accessible PDF View の設定"
   }
 }
