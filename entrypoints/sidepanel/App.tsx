@@ -3,6 +3,7 @@ import { returnToReader } from '../../lib/browser/side-panel';
 import { MessagesProvider, messagesFor, resolveLocale } from '../../lib/i18n';
 import { SettingsPanel } from '../../lib/reader/components/SettingsPanel';
 import { useAppliedSettings, useReaderSettings } from '../../lib/reader/use-settings';
+import { settingsPageTitle } from './title';
 
 /**
  * The settings surface, in the browser's side panel.
@@ -28,11 +29,14 @@ export default function App({
   const [returnFailed, setReturnFailed] = useState(false);
   useAppliedSettings(settings);
 
-  // Its own document, so its own `lang`: this panel is where the language is
-  // chosen, and it has to be read out correctly in whichever one is chosen.
+  // Its own document, so its own `lang` and its own title: this panel is where
+  // the language is chosen, and it has to be read out correctly in whichever
+  // one is chosen — the title too, because as the options page this is a tab,
+  // and a tab's title is read from outside the page (#68).
   const locale = resolveLocale(settings.uiLanguage);
   useEffect(() => {
     document.documentElement.lang = locale;
+    document.title = settingsPageTitle(locale);
   }, [locale]);
 
   return (
