@@ -113,7 +113,7 @@ describe('the settings surface', () => {
       },
       storage: {
         session: {
-          get: async () => ({ 'apv-settings-tab': { tab: 5, token: 'other' } }),
+          get: async () => ({ 'apv-settings-tab': { tab: 5 } }),
           set: vi.fn(),
           remove: vi.fn(),
         },
@@ -142,7 +142,7 @@ describe('the settings surface', () => {
       },
       storage: {
         session: {
-          get: async () => ({ 'apv-settings-tab': { tab: 5, token: 'other' } }),
+          get: async () => ({ 'apv-settings-tab': { tab: 5 } }),
           set: vi.fn(),
           remove: vi.fn(),
         },
@@ -167,7 +167,7 @@ describe('the settings surface', () => {
       },
       storage: {
         session: {
-          get: async () => ({ 'apv-settings-tab': { tab: 5, token: 'other' } }),
+          get: async () => ({ 'apv-settings-tab': { tab: 5 } }),
           set: vi.fn(),
           remove: vi.fn(),
         },
@@ -194,10 +194,14 @@ describe('the settings surface', () => {
     expect(settingsButton()).toBeUndefined();
   });
 
-  it('says on the button that the options page opens in a new tab', () => {
+  // "A tab" and not "a new tab": pressing Settings again brings the settings
+  // tab already open forward, so counting tabs would be a promise the button
+  // cannot keep.
+  it('says on the button that the options page opens in a tab', () => {
     fake.browser = { runtime: { openOptionsPage: vi.fn(async () => {}) } };
     mountToolbar();
-    expect(settingsButton()?.textContent).toBe('設定（新しいタブで開きます）');
+    expect(settingsButton()?.textContent).toBe('設定（タブで開きます）');
+    expect(settingsButton()?.textContent).not.toContain('新しいタブ');
   });
 
   it('says on the button that the side panel opens', () => {
@@ -274,34 +278,81 @@ describe('the way back from the options page (#68)', () => {
   });
 });
 
+/**
+ * The record is a hint, not an authority: nothing deletes it, and it is only
+ * acted on after the browser has confirmed the tab still shows the settings.
+ * Deleting it as the page went needed a token to tell one page from the next,
+ * and that guard could not hold across two awaited storage steps — the
+ * interleaving where a navigated tab's old page deleted the new page's record
+ * lost the record and opened a second settings tab.
+ */
 describe('the settings tab’s record', () => {
-  it('is removed by the page that wrote it, not by the page it replaced', async () => {
+  it('is written by the page that is open, and never deleted', async () => {
     let stored: unknown;
+    const remove = vi.fn();
     const session = {
       get: async () => ({ 'apv-settings-tab': stored }),
       set: async (items: Record<string, unknown>) => {
         stored = items['apv-settings-tab'];
       },
-      remove: async () => {
-        stored = undefined;
-      },
+      remove,
     };
     fake.browser = { tabs: { getCurrent: async () => ({ id: 5 }) }, storage: { session } };
 
-    const { rememberSettingsTab, forgetSettingsTab } = await import('../lib/browser/side-panel');
+    const { rememberSettingsTab } = await import('../lib/browser/side-panel');
     await rememberSettingsTab();
-    expect(stored).toMatchObject({ tab: 5 });
+    expect(stored).toEqual({ tab: 5 });
 
-    // A page reloaded in the same tab writes its own token; the old page's
-    // forget, landing after it, must leave that alone.
-    stored = { tab: 5, token: 'the new page' };
-    await forgetSettingsTab();
-    expect(stored).toEqual({ tab: 5, token: 'the new page' });
-
-    // Its own record it does remove.
+    // A page loading in the same tab overwrites it, and nothing removes it, so
+    // no page can clear a record that has come to belong to another.
     await rememberSettingsTab();
-    await forgetSettingsTab();
-    expect(stored).toBeUndefined();
+    expect(stored).toEqual({ tab: 5 });
+    expect(remove).not.toHaveBeenCalled();
+  });
+
+  it('is not exposed as something a page can forget', async () => {
+    const api = await import('../lib/browser/side-panel');
+    expect('forgetSettingsTab' in api).toBe(false);
+  });
+
+  // A record whose tab has gone, or has been taken elsewhere, is covered by
+  // `showsSettings` — the two cases above in "the settings surface".
+  it('is ignored when it holds no tab number', async () => {
+    const create = vi.fn(async () => ({}));
+    fake.browser = {
+      runtime: { openOptionsPage: vi.fn(), getURL: (path: string) => `moz-extension://x${path}` },
+      tabs: { getCurrent: async () => ({ id: 7 }), get: vi.fn(), create, update: vi.fn() },
+      storage: {
+        session: { get: async () => ({ 'apv-settings-tab': { nothing: true } }), set: vi.fn() },
+      },
+    };
+
+    await openSettings();
+    expect(create).toHaveBeenCalledWith({ url: 'moz-extension://x/options.html?returnTo=7' });
+  });
+});
+
+/**
+ * Firefox labels the sidebar from the manifest, which can only follow the
+ * browser's language. The panel narrows that to the language the reader chose
+ * here, which only a running page can do.
+ */
+describe('the sidebar’s own title', () => {
+  it('is set from the interface language when the panel mounts', async () => {
+    const setTitle = vi.fn();
+    fake.browser = { sidebarAction: { open: vi.fn(async () => {}), setTitle } };
+    await act(async () => root.render(<SettingsApp returnTo={null} />));
+    expect(setTitle).toHaveBeenCalledWith({
+      title: settingsPageTitle(resolveLocale(DEFAULT_SETTINGS.uiLanguage)),
+    });
+  });
+
+  it('is left to the manifest where the browser has no sidebar to name', async () => {
+    // Chromium's side panel, and Firefox for Android, have no `setTitle`.
+    fake.browser = { sidePanel: { open: vi.fn(async () => {}) } };
+    await act(async () => root.render(<SettingsApp returnTo={null} />));
+    // Rendering without one must not throw; the assertion is that we got here.
+    expect(container.querySelector('h1')).not.toBeNull();
   });
 });
 

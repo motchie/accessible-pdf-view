@@ -51,6 +51,15 @@ export const en = {
      * languages. */
     documentNote: (name: string, note: string) => `${name} (${note})`,
     openInNewTab: '(opens in a new tab)',
+    /**
+     * The settings, where they are a tab rather than a side panel (#68).
+     *
+     * Not `openInNewTab`: pressing Settings again brings the settings tab
+     * already open forward instead of adding one, so "a new tab" would be a
+     * promise the button does not always keep. This says where they open
+     * without counting tabs.
+     */
+    openInTab: '(opens in a tab)',
     openInSidePanel: '(opens in the side panel)',
     footerPrivacy:
       'This extension analyses PDFs inside your browser. An ordinary PDF is never sent to an external server.',

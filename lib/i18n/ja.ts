@@ -26,6 +26,7 @@ export const ja: Messages = {
     skipToContent: '本文へスキップ',
     documentNote: (name: string, note: string) => `${name}（${note}）`,
     openInNewTab: '（新しいタブで開きます）',
+    openInTab: '（タブで開きます）',
     openInSidePanel: '（サイドパネルで開きます）',
     footerPrivacy:
       'この拡張機能は PDF をブラウザ内で解析します。通常の PDF が外部サーバーへ送信されることはありません。',

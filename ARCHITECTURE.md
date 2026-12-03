@@ -384,9 +384,19 @@ The split that remains is deliberate:
 
 | Strings | Mechanism | Follows |
 | --- | --- | --- |
-| Manifest name, description, action title, context menu | `public/_locales/` + `default_locale: 'en'` | the browser |
+| Manifest name, description, action title, context menu, Firefox's sidebar title | `public/_locales/` + `default_locale: 'en'` | the browser |
 | Reader and side-panel interface | this catalogue | the reader's own setting |
 | Diagnostics — a model's raw reply, a failure reason | English literals | nothing; they are evidence |
+
+Firefox's sidebar title sits in the first row because a manifest string is all
+the browser has before the panel is opened, and `__MSG_` can only follow the
+browser. It is the one string in that row the reader can still correct: the
+panel calls `sidebarAction.setTitle` on mount (`setSidebarTitle`), which moves
+it to the second row for as long as the panel has been opened once. WXT builds
+`sidebar_action` from the side-panel entrypoint and takes `default_title` from
+its `<title>`, so the `__MSG_` reference is written onto the generated manifest
+by a `build:manifestGenerated` hook in `wxt.config.ts` — neither the `manifest`
+config nor a `manifest.default_title` meta tag on the page survives that.
 
 **Four languages meet here, not three.** The interface's, the document's, the
 one generated text is written in (`chooseOutputLanguage`), and — since the

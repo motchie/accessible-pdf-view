@@ -18,6 +18,8 @@ interface SidePanelApi {
 }
 interface SidebarActionApi {
   open(): Promise<void>;
+  /** Firefox only, and only while the sidebar exists. See `setSidebarTitle`. */
+  setTitle?(details: { title: string }): void | Promise<void>;
 }
 
 /**
@@ -48,6 +50,28 @@ function firefox(): SidebarActionApi | undefined {
 
 export function isSidePanelSupported(): boolean {
   return Boolean(chromium()?.open ?? firefox()?.open);
+}
+
+/**
+ * Names Firefox's sidebar in the language the reader chose.
+ *
+ * The manifest's `default_title` is a `__MSG_` reference, so it follows the
+ * *browser's* language; the interface language is this extension's own setting
+ * and the two can differ. Firefox is the only target that shows a title for
+ * this surface at all — Chromium's side panel is labelled by the browser — and
+ * `sidebarAction.setTitle` is the only way to change it from a page.
+ *
+ * Best effort, and deliberately not awaited by its caller: the title is a
+ * label on a panel the reader is already looking at, so failing to set it is
+ * not worth an error beside the settings. It is also not persisted, which is
+ * why the manifest still carries a sensible default for the first open.
+ */
+export function setSidebarTitle(title: string): void {
+  try {
+    void Promise.resolve(firefox()?.setTitle?.({ title })).catch(() => {});
+  } catch {
+    // No sidebar API, or a browser that refuses: the manifest's title stands.
+  }
 }
 
 /**
@@ -115,24 +139,35 @@ async function showsSettings(id: number): Promise<boolean> {
 }
 
 /**
- * The settings tab, as the options page records it for itself in the
- * browser's session storage while it is open (`rememberSettingsTab`), with a
- * token of that page's own: a page reloaded in the same tab must not have its
- * record removed by the page it replaced (`forgetSettingsTab`). Session
- * storage is cleared when the browser closes; `showsSettings` covers a record
- * that outlived its page.
+ * The settings tab, as the options page records it for itself in the browser's
+ * session storage while it is open (`rememberSettingsTab`).
+ *
+ * A hint, never an authority. Nothing deletes it: the record is only ever
+ * acted on after `showsSettings` has asked the browser whether that tab is
+ * still showing the options page, so a record left behind by a closed tab, or
+ * by one the reader has taken elsewhere, leads to a new tab rather than to a
+ * wrong one. Session storage is cleared when the browser closes.
+ *
+ * It used to be deleted on `pagehide`, guarded by a token identifying the
+ * writing page, so that a page reloaded in the same tab would not have the new
+ * page's record removed by the old one. That guard could not hold: the read and
+ * the delete are two awaited steps, and `openSettings` navigating the settings
+ * tab runs the outgoing page's delete against the incoming page's write. In the
+ * interleaving where the old page reads its own token, the new page writes, and
+ * only then the old page deletes, the live page's record was lost and the next
+ * press opened a second settings tab — the pile-up this record exists to
+ * prevent. Not deleting at all costs a stale key that `showsSettings` already
+ * had to tolerate, and removes the race with it.
  */
 const SETTINGS_TAB_KEY = 'apv-settings-tab';
 
 interface SettingsTabRecord {
   tab: number;
-  token: string;
 }
 
 type SessionArea = {
   get(key: string): Promise<Record<string, unknown>>;
   set(items: Record<string, unknown>): Promise<void>;
-  remove(key: string): Promise<void>;
 };
 
 function sessionArea(): SessionArea | undefined {
@@ -145,33 +180,18 @@ async function recordedSettingsTab(): Promise<SettingsTabRecord | null> {
     const value = (await sessionArea()?.get(SETTINGS_TAB_KEY))?.[SETTINGS_TAB_KEY] as
       | Partial<SettingsTabRecord>
       | undefined;
-    return typeof value?.tab === 'number' && typeof value.token === 'string'
-      ? { tab: value.tab, token: value.token }
-      : null;
+    return typeof value?.tab === 'number' ? { tab: value.tab } : null;
   } catch {
     return null;
   }
 }
 
-/** This page's token, made once when it loads. */
-const pageToken =
-  typeof crypto !== 'undefined' && 'randomUUID' in crypto
-    ? crypto.randomUUID()
-    : String(Math.random()).slice(2);
-
 /** Called by the options page when it loads. */
 export async function rememberSettingsTab(): Promise<void> {
   const current = await browser.tabs.getCurrent();
   if (current?.id != null) {
-    const record: SettingsTabRecord = { tab: current.id, token: pageToken };
+    const record: SettingsTabRecord = { tab: current.id };
     await sessionArea()?.set({ [SETTINGS_TAB_KEY]: record });
-  }
-}
-
-/** Called by the options page as it goes; removes only its own record. */
-export async function forgetSettingsTab(): Promise<void> {
-  if ((await recordedSettingsTab())?.token === pageToken) {
-    await sessionArea()?.remove(SETTINGS_TAB_KEY);
   }
 }
 

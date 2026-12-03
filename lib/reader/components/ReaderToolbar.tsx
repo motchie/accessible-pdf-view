@@ -253,9 +253,11 @@ export function ReaderToolbar({
             {m.toolbar.settings}
             {/* Where it opens, as with the original-PDF link: the side panel
                 beside the page, or — with no side panel, as on Firefox for
-                Android (#68) — the options page, in a tab of its own. */}
+                Android (#68) — the options page, in a tab. "A tab" and not "a
+                new tab": a settings tab already open is brought forward
+                instead of a second one being added. */}
             <span className="apv-visually-hidden">
-              {surface === 'side-panel' ? m.app.openInSidePanel : m.app.openInNewTab}
+              {surface === 'side-panel' ? m.app.openInSidePanel : m.app.openInTab}
             </span>
           </button>
         ) : null}
