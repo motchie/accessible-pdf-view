@@ -35,6 +35,9 @@ const { openSettings, returnToReader, returnToTab, settingsSurface } = await imp
   '../lib/browser/side-panel'
 );
 const { default: SettingsApp } = await import('../entrypoints/sidepanel/App');
+const { settingsPageTitle } = await import('../entrypoints/sidepanel/title');
+const { resolveLocale } = await import('../lib/i18n');
+const { DEFAULT_SETTINGS } = await import('../lib/reader/settings');
 const { ReaderToolbar } = await import('../lib/reader/components/ReaderToolbar');
 
 declare global {
@@ -299,5 +302,25 @@ describe('the settings tab’s record', () => {
     await rememberSettingsTab();
     await forgetSettingsTab();
     expect(stored).toBeUndefined();
+  });
+});
+
+/**
+ * As the options page the settings are a tab of their own, and a tab title is
+ * read from outside the page — cycling tabs with a screen reader, or looking
+ * along a strip of them. `index.html` can only carry a static English one, and
+ * this is the page where the interface language is chosen.
+ */
+describe('the settings page’s title (#68)', () => {
+  it('names the page and the extension, in the interface’s language', () => {
+    expect(settingsPageTitle('ja')).toBe('設定 — Accessible PDF View');
+    expect(settingsPageTitle('en')).toBe('Settings — Accessible PDF View');
+  });
+
+  it('is set from the interface language when the panel mounts', async () => {
+    document.title = 'whatever the page was loaded with';
+    fake.browser = {};
+    await act(async () => root.render(<SettingsApp returnTo={null} />));
+    expect(document.title).toBe(settingsPageTitle(resolveLocale(DEFAULT_SETTINGS.uiLanguage)));
   });
 });
