@@ -211,8 +211,12 @@ label](https://github.com/motchie/accessible-pdf-view/issues?q=is%3Aissue+is%3Ao
 - **Ordinary text trapped inside a malformed table stays there.** A parser that
   reads a page as one enormous table hides the text in cells, and detecting that
   unreliably would move real tables out of the document, which is worse.
-- **A local (`file://`) PDF and a `blob:` PDF cannot be opened.** The Reader
-  says which it was and why, rather than failing silently.
+- **A PDF kept on the device cannot be opened by its address** — `file://`,
+  `blob:`, and the `content://` address a browser gives a downloaded file. The
+  Reader says which it was and why, rather than failing silently, and offers to
+  **choose the file** instead, which reads it in the browser, sends it nowhere
+  and needs no permission at all
+  ([#69](https://github.com/motchie/accessible-pdf-view/issues/69)).
 - **A link in a tagged PDF whose annotation rectangle does not overlap its text
   falls back to plain text**, because annotations are matched to structure
   elements by position.
