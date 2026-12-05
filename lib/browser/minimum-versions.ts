@@ -44,6 +44,19 @@ export const BROWSER_REQUIREMENTS: readonly BrowserRequirement[] = [
   // Declared in the Firefox manifest; Android has had it since 142, two
   // versions after the desktop.
   { what: 'manifest: data_collection_permissions', firefox: 140, firefoxAndroid: 142 },
+  /**
+   * The key the Android floor is itself written into, so it has to be in the
+   * list that works that floor out — otherwise the floor is free to fall below
+   * the version that understands the key, and nothing would say so.
+   *
+   * No `firefox`: desktop Firefox does not read `gecko_android` at all
+   * (browser-compat-data gives it `firefox: false`), so it asks nothing of the
+   * desktop floor. Android has had it since 113, which is far below what the
+   * PDF.js rows above ask for — and those rows are the ones most likely to go
+   * when PDF.js stops needing a polyfill-free browser, which is exactly when
+   * this one starts mattering.
+   */
+  { what: 'manifest: gecko_android', firefoxAndroid: 113 },
 ];
 
 /** Chrome and Edge: today `Math.sumPrecise`, 147. */
