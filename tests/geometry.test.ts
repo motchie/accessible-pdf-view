@@ -159,4 +159,16 @@ describe('reader parameters', () => {
     expect(fileNameFromUrl('not a url')).toBeNull();
     expect(fileNameFromUrl(null)).toBeNull();
   });
+
+  /**
+   * An address whose last segment is an identifier rather than a name has no
+   * name to give (#69). Taking it anyway put a media-store row number in the
+   * heading and the tab title.
+   */
+  it('takes a name only from an address that has one', () => {
+    expect(fileNameFromUrl('file:///storage/emulated/0/Download/report.pdf')).toBe('report.pdf');
+    expect(fileNameFromUrl('content://media/external/downloads/1000000033')).toBeNull();
+    expect(fileNameFromUrl('blob:https://example.com/550e8400-e29b-41d4-a716')).toBeNull();
+    expect(fileNameFromUrl('data:application/pdf;base64,JVBERi0xLjcK')).toBeNull();
+  });
 });

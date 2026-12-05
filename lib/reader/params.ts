@@ -64,13 +64,33 @@ function sourceFromHash(hash: string): string | null {
   return hash.slice(marker.length) || null;
 }
 
+/**
+ * The addresses whose last path segment is a file name.
+ *
+ * A web address and a `file:` address end in the name the file was saved
+ * under. The other schemes the Reader can be handed do not, and their tail is
+ * an identifier that only looks like one:
+ *
+ *   content://media/external/downloads/1000000033
+ *   blob:https://example.com/550e8400-e29b-41d4-a716-446655440000
+ *   data:application/pdf;base64,JVBERi0xLjcK…
+ *
+ * So the name is taken from a path only where a path is what it is. Anything
+ * else offers nothing, which the caller already knows how to show: the heading
+ * falls back to the extension's name and the tab title leaves the part out.
+ */
+const NAMED_BY_THEIR_PATH: readonly string[] = ['http:', 'https:', 'file:'];
+
 /** The document's file name, for the tab title when the PDF declares none.
- * A name is how a screen reader user tells one open tab from another. */
+ * A name is how a screen reader user tells one open tab from another, and a
+ * media-store row number is not one — it is the misleading tab title #69 was
+ * filed on. */
 export function fileNameFromUrl(url: string | null): string | null {
   if (!url) return null;
   try {
-    const path = new URL(url).pathname;
-    const name = decodeURIComponent(path.split('/').filter(Boolean).pop() ?? '');
+    const parsed = new URL(url);
+    if (!NAMED_BY_THEIR_PATH.includes(parsed.protocol)) return null;
+    const name = decodeURIComponent(parsed.pathname.split('/').filter(Boolean).pop() ?? '');
     return name || null;
   } catch {
     // A relative or malformed URL has no file name to offer. Not an error —
