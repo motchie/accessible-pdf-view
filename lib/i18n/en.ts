@@ -528,8 +528,10 @@ export const en = {
     storage: 'Storage',
     storageHint:
       'Settings are stored on this device, and synced to your other devices if you are signed in to the browser.',
-    // Measured by MDN, not assumed: `storage.sync` does not sync on Firefox for
-    // Android (#70).
+    // Read from MDN rather than assumed, and claiming no more than it says:
+    // `storage.sync` on Firefox for Android "isn't synchronized with the
+    // user's Mozilla account" (#70). See `lib/browser/platform.ts` for the
+    // record and for what MDN does *not* say.
     storageHintAndroid:
       'Settings are stored on this device. Firefox for Android does not sync them to your other devices.',
     reset: 'Reset to defaults',
