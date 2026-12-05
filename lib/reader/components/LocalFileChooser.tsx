@@ -50,8 +50,23 @@ export function LocalFileChooser({
   const [failure, setFailure] = useState<string | null>(null);
 
   async function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+    const input = event.target;
+    const file = input.files?.[0];
     if (!file) return;
+    /**
+     * Emptied so that choosing the same file again counts as a choice.
+     *
+     * A file input fires `change` only when its value changes, so picking the
+     * file that is already in it does nothing at all. That matters here
+     * because there is no Retry button for a chosen file — picking it again is
+     * the gesture that looks like one, and a control that answers a tap with
+     * no progress, no message and nothing announced is a dead end.
+     *
+     * Cleared before the read rather than after: the read can fail, and that
+     * is the case where trying the same file again is most likely. `file` is
+     * already held, and a `File` is independent of the input it came from.
+     */
+    input.value = '';
     setFailure(null);
     try {
       onChoose({ name: file.name, bytes: await file.arrayBuffer() });
