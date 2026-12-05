@@ -10,7 +10,10 @@ import {
 } from '../lib/reader/components/LocalFileChooser';
 import { ErrorNotice } from '../lib/reader/components/Notices';
 import { createRoot } from '../lib/reader/create-root';
+import { readerTabTitle } from '../lib/reader/document-title';
+import { fileNameFromUrl } from '../lib/reader/params';
 import { inLocale } from './helpers/messages';
+import { messagesFor } from '../lib/i18n';
 
 declare global {
   // eslint-disable-next-line no-var
@@ -57,6 +60,35 @@ describe('a content: address', () => {
     }
     expect(isAnsweredByAFile('fetch-failed')).toBe(false);
     expect(isAnsweredByAFile('parse-failed')).toBe(false);
+  });
+
+  /**
+   * And the tab is not named after it.
+   *
+   * The other half of what #69 reports: the Reader took the last segment of
+   * the address as the document's name, so the heading and the tab title read
+   * `1000000033` — the media store's row number for the download. A tab title
+   * is the one part of the Reader that is read from outside it, and that is the
+   * worst place to put a number nobody can act on.
+   *
+   * Only an address whose tail really is a file name offers one now. `file:`
+   * still does, which is the case the Reader can still be opened on.
+   */
+  it('offers no file name, where a file: address still does', () => {
+    expect(fileNameFromUrl('content://media/external/downloads/1000000033')).toBeNull();
+    expect(fileNameFromUrl('blob:https://example.com/550e8400-e29b-41d4-a716')).toBeNull();
+    expect(fileNameFromUrl('data:application/pdf;base64,JVBERi0xLjcK')).toBeNull();
+    expect(fileNameFromUrl('file:///storage/emulated/0/Download/report.pdf')).toBe('report.pdf');
+  });
+
+  it('leaves the tab saying the extension’s name rather than a row number', () => {
+    const m = messagesFor('ja');
+    const name = fileNameFromUrl('content://media/external/downloads/1000000033');
+    expect(readerTabTitle(m, { phase: 'error', view: 'reader', name })).toBe(
+      `${m.tabTitle.failed} — ${m.app.name}`,
+    );
+    // Not the number, under any punctuation.
+    expect(readerTabTitle(m, { phase: 'error', view: 'reader', name })).not.toContain('1000000033');
   });
 });
 
@@ -131,5 +163,38 @@ describe('choosing a file', () => {
 
     expect(chosen[0]!.name).toBe('report.pdf');
     expect([...new Uint8Array(chosen[0]!.bytes)]).toEqual([...bytes]);
+  });
+
+  /**
+   * And empties the input, so the same file can be chosen again.
+   *
+   * A file input fires `change` only when its value changes, so picking the
+   * file already in it does nothing — and there is no Retry button once a file
+   * has been chosen, which makes picking it again the gesture that looks like
+   * one. jsdom cannot reproduce that suppression (the event here is
+   * dispatched by hand), so what is checked is the line that prevents it: the
+   * value the component writes back.
+   */
+  it('empties the input, so choosing the same file again is a new choice', async () => {
+    const chosen: ChosenFile[] = [];
+    mountNotice('en', (file) => chosen.push(file));
+    const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+
+    const written: string[] = [];
+    Object.defineProperty(input, 'value', {
+      configurable: true,
+      get: () => '',
+      set: (value: string) => written.push(value),
+    });
+
+    const file = new File([new TextEncoder().encode('%PDF-1.7\n')], 'report.pdf');
+    Object.defineProperty(input, 'files', { value: [file] });
+
+    await act(async () => {
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await vi.waitFor(() => expect(chosen).toHaveLength(1));
+
+    expect(written).toEqual(['']);
   });
 });
