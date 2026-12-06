@@ -148,19 +148,23 @@ What that support actually amounts to:
   ([#68](https://github.com/motchie/accessible-pdf-view/issues/68)), a PDF on
   the device is opened by choosing the file rather than by the `content://`
   address the browser shows it at
-  ([#69](https://github.com/motchie/accessible-pdf-view/issues/69)), and the
-  settings and error wording no longer state things that are only true on the
-  desktop ([#70](https://github.com/motchie/accessible-pdf-view/issues/70)).
-  None of that is the same as having used it there. The device has been picked
-  up for single questions and put down again — the clickable-content bug below
-  ([#33](https://github.com/motchie/accessible-pdf-view/issues/33)) and the
-  `content://` address (2026-10-26) — and the Reader has not been driven through
-  with TalkBack from the toolbar to the end of a document. Whether **Opening
-  PDFs** can send a PDF to the Reader there is unchecked
-  ([#71](https://github.com/motchie/accessible-pdf-view/issues/71)). It is
-  listed once both are done
-  ([#72](https://github.com/motchie/accessible-pdf-view/issues/72)), and this
-  section says what was found when it is.
+  ([#69](https://github.com/motchie/accessible-pdf-view/issues/69)), and three
+  things the wording said that are not true there are gone — the settings
+  syncing between devices, the zoom hint's Ctrl and +, and the toolbar button
+  ([#70](https://github.com/motchie/accessible-pdf-view/issues/70)). That issue
+  stays open: the rest of the settings and Reader wording has still to be gone
+  through on a device, and the site's privacy page says the settings are synced.
+  None of this is the same as having used the extension there. The device has
+  been picked up for single questions and put down again — the clickable-content
+  bug below ([#33](https://github.com/motchie/accessible-pdf-view/issues/33))
+  and the `content://` address (2026-10-26) — and the Reader has not been driven
+  through with TalkBack from the toolbar to the end of a document. Whether
+  **Opening PDFs** can send a PDF to the Reader there is unchecked
+  ([#71](https://github.com/motchie/accessible-pdf-view/issues/71)). Those two
+  decide it; listing also needs the manifest's `gecko_android` key, the listing
+  marked compatible with Android, and screenshots taken there
+  ([#72](https://github.com/motchie/accessible-pdf-view/issues/72)). This
+  section says what was found once it is listed.
 - **Image descriptions and OCR are Chrome-only**, because they use Chrome's
   on-device model. Firefox's equivalent, `browser.trial.ml`, is on Release
   behind two `about:config` flags, and an accessibility feature that needs
