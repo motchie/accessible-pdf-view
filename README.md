@@ -82,12 +82,28 @@ is the built extension for Chrome, and
 is the one for Firefox on desktop.
 
 It needs **Chrome 147 or later** (Edge 147), or **Firefox 144 or later on
-desktop**; Firefox for Android is not supported. The version floor is what the
-bundled PDF.js calls without checking for it first; in an older browser it
-would not fail cleanly, so the manifest declares the floor and an older browser
-is refused the install rather than given an extension that breaks
+desktop**. The version floor is what the bundled PDF.js calls without checking
+for it first; in an older browser it would not fail cleanly, so the manifest
+declares the floor and an older browser is refused the install rather than
+given an extension that breaks
 ([#23](https://github.com/motchie/accessible-pdf-view/issues/23),
 `lib/browser/minimum-versions.ts`).
+
+**Firefox for Android is not listed yet.** The Reader has been built for it: the
+settings open as a page in a tab where there is no sidebar
+([#68](https://github.com/motchie/accessible-pdf-view/issues/68)), a PDF on the
+device is opened by choosing the file rather than by the `content://` address
+the browser shows it at
+([#69](https://github.com/motchie/accessible-pdf-view/issues/69)), and the
+settings and error wording no longer state things that are only true on the
+desktop — settings syncing between devices, Ctrl and +, a toolbar button
+([#70](https://github.com/motchie/accessible-pdf-view/issues/70)). What is left
+is the part that decides it: the Reader has not been driven through on a device
+with TalkBack, and whether **Opening PDFs** can send a PDF to the Reader there
+is unchecked
+([#71](https://github.com/motchie/accessible-pdf-view/issues/71)). It is listed
+once both are done
+([#72](https://github.com/motchie/accessible-pdf-view/issues/72)).
 
 To run it from source:
 

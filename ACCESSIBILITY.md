@@ -142,10 +142,25 @@ What that support actually amounts to:
 - **Chrome is the tested browser.** The code avoids `chrome.*` in favour of
   WXT's `browser` API and both targets are Manifest V3, but Firefox has been run
   far less and Edge has not been run at all.
-- **Firefox for Android is not supported** and the extension is not listed for
-  it. It has been loaded onto a device to investigate
-  [#33](https://github.com/motchie/accessible-pdf-view/issues/33), and that is
-  all.
+- **Firefox for Android is not listed yet**, and this statement covers it only
+  as far as it has been checked, which is not far. The Reader has been built for
+  it: the settings open as a page in a tab where there is no sidebar
+  ([#68](https://github.com/motchie/accessible-pdf-view/issues/68)), a PDF on
+  the device is opened by choosing the file rather than by the `content://`
+  address the browser shows it at
+  ([#69](https://github.com/motchie/accessible-pdf-view/issues/69)), and the
+  settings and error wording no longer state things that are only true on the
+  desktop ([#70](https://github.com/motchie/accessible-pdf-view/issues/70)).
+  None of that is the same as having used it there. The device has been picked
+  up for single questions and put down again — the clickable-content bug below
+  ([#33](https://github.com/motchie/accessible-pdf-view/issues/33)) and the
+  `content://` address (2026-10-26) — and the Reader has not been driven through
+  with TalkBack from the toolbar to the end of a document. Whether **Opening
+  PDFs** can send a PDF to the Reader there is unchecked
+  ([#71](https://github.com/motchie/accessible-pdf-view/issues/71)). It is
+  listed once both are done
+  ([#72](https://github.com/motchie/accessible-pdf-view/issues/72)), and this
+  section says what was found when it is.
 - **Image descriptions and OCR are Chrome-only**, because they use Chrome's
   on-device model. Firefox's equivalent, `browser.trial.ml`, is on Release
   behind two `about:config` flags, and an accessibility feature that needs
