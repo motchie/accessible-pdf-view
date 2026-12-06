@@ -142,18 +142,23 @@ Accessible PDF View は、ひとつの障壁を取り除くために存在しま
   Android に合わせて作ってあります。サイドバーがない環境では設定をタブのページとし
   て開き（[#68](https://github.com/motchie/accessible-pdf-view/issues/68)）、端末内
   の PDF はブラウザーが示す `content://` のアドレスからではなくファイルを選んで開き
-  （[#69](https://github.com/motchie/accessible-pdf-view/issues/69)）、設定と
-  エラーの文面はデスクトップでしか真でないことを述べなくなりました
-  （[#70](https://github.com/motchie/accessible-pdf-view/issues/70)）。ですがそれは、
-  そこで使ってみたことと同じではありません。実機は個別の疑問のために手に取って、ま
-  た置いています——下にある「クリック可能」の不具合
+  （[#69](https://github.com/motchie/accessible-pdf-view/issues/69)）、Android では
+  真でない文面のうち三つ——設定が端末間で同期されること、拡大のヒントの Ctrl と
+  +、ツールバーのボタン——をなくしました
+  （[#70](https://github.com/motchie/accessible-pdf-view/issues/70)）。この issue は
+  まだ閉じていません。設定と Reader の残りの文面は実機で見ていくことになっており、
+  サイトのプライバシーページは設定が同期されると書いています。どれも、そこで使って
+  みたことと同じではありません。実機は個別の疑問のために手に取って、また置いていま
+  す——下にある「クリック可能」の不具合
   （[#33](https://github.com/motchie/accessible-pdf-view/issues/33)）と
   `content://` のアドレス（2026-10-26）です。ツールバーから文書の終わりまで
-  TalkBack で Reader を通しで操作することは、まだしていません。**「PDF を開くビュー
-  アー」**が Android で PDF を Reader に送れるかも未確認です
-  （[#71](https://github.com/motchie/accessible-pdf-view/issues/71)）。この二つが済
-  んだ時点でストアに出し（[#72](https://github.com/motchie/accessible-pdf-view/issues/72)）、
-  この節には何が分かったかを書きます。
+  TalkBack で Reader を通しで操作することは、まだしていません。「**PDF を開くビュー
+  アー**」が Android で PDF を Reader に送れるかも未確認です
+  （[#71](https://github.com/motchie/accessible-pdf-view/issues/71)）。この二つが
+  決め手ですが、ストアに出すにはほかに、マニフェストの `gecko_android` キー、リスト
+  を Android 互換と指定すること、Android で撮ったスクリーンショットも必要です
+  （[#72](https://github.com/motchie/accessible-pdf-view/issues/72)）。出した時点
+  で、この節には何が分かったかを書きます。
 - **画像の説明と OCR は Chrome だけのものです。** Chrome のオンデバイスモデルを使
   うためです。Firefox の同等品 `browser.trial.ml` は、Release では
   `about:config` のフラグ二つの裏にあります。`about:config` を必要とするアクセシビ

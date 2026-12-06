@@ -94,15 +94,17 @@ settings open as a page in a tab where there is no sidebar
 ([#68](https://github.com/motchie/accessible-pdf-view/issues/68)), a PDF on the
 device is opened by choosing the file rather than by the `content://` address
 the browser shows it at
-([#69](https://github.com/motchie/accessible-pdf-view/issues/69)), and the
-settings and error wording no longer state things that are only true on the
-desktop — settings syncing between devices, Ctrl and +, a toolbar button
-([#70](https://github.com/motchie/accessible-pdf-view/issues/70)). What is left
-is the part that decides it: the Reader has not been driven through on a device
-with TalkBack, and whether **Opening PDFs** can send a PDF to the Reader there
-is unchecked
-([#71](https://github.com/motchie/accessible-pdf-view/issues/71)). It is listed
-once both are done
+([#69](https://github.com/motchie/accessible-pdf-view/issues/69)), and three
+things the wording said that are not true there are gone — the settings syncing
+between devices, the zoom hint's Ctrl and +, and the toolbar button
+([#70](https://github.com/motchie/accessible-pdf-view/issues/70), which stays
+open until the rest of that wording has been gone through on a device). What
+decides it is the device: the Reader has not been driven through there with
+TalkBack from the toolbar to the end of a document, and whether **Opening PDFs**
+can send a PDF to the Reader there is unchecked
+([#71](https://github.com/motchie/accessible-pdf-view/issues/71)). Those two
+are not all that listing takes — it also needs the manifest's `gecko_android`
+key, the listing marked compatible with Android, and screenshots taken there
 ([#72](https://github.com/motchie/accessible-pdf-view/issues/72)).
 
 To run it from source:
