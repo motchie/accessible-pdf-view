@@ -142,10 +142,29 @@ What that support actually amounts to:
 - **Chrome is the tested browser.** The code avoids `chrome.*` in favour of
   WXT's `browser` API and both targets are Manifest V3, but Firefox has been run
   far less and Edge has not been run at all.
-- **Firefox for Android is not supported** and the extension is not listed for
-  it. It has been loaded onto a device to investigate
-  [#33](https://github.com/motchie/accessible-pdf-view/issues/33), and that is
-  all.
+- **Firefox for Android is not listed yet**, and this statement covers it only
+  as far as it has been checked, which is not far. The Reader has been built for
+  it: the settings open as a page in a tab where there is no sidebar
+  ([#68](https://github.com/motchie/accessible-pdf-view/issues/68)), a PDF on
+  the device is opened by choosing the file rather than by the `content://`
+  address the browser shows it at
+  ([#69](https://github.com/motchie/accessible-pdf-view/issues/69)), and three
+  things the wording said that are not true there are gone — the settings
+  syncing between devices, the zoom hint's Ctrl and +, and the toolbar button
+  ([#70](https://github.com/motchie/accessible-pdf-view/issues/70)). That issue
+  stays open: the rest of the settings and Reader wording has still to be gone
+  through on a device, and the site's privacy page says the settings are synced.
+  None of this is the same as having used the extension there. The device has
+  been picked up for single questions and put down again — the clickable-content
+  bug below ([#33](https://github.com/motchie/accessible-pdf-view/issues/33))
+  and the `content://` address (2026-10-26) — and the Reader has not been driven
+  through with TalkBack from the toolbar to the end of a document. Whether
+  **Opening PDFs** can send a PDF to the Reader there is unchecked
+  ([#71](https://github.com/motchie/accessible-pdf-view/issues/71)). Those two
+  decide it; listing also needs the manifest's `gecko_android` key, the listing
+  marked compatible with Android, and screenshots taken there
+  ([#72](https://github.com/motchie/accessible-pdf-view/issues/72)). This
+  section says what was found once it is listed.
 - **Image descriptions and OCR are Chrome-only**, because they use Chrome's
   on-device model. Firefox's equivalent, `browser.trial.ml`, is on Release
   behind two `about:config` flags, and an accessibility feature that needs
